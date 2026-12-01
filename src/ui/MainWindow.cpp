@@ -1,54 +1,83 @@
 #include "MainWindow.h"
-#include <QApplication>
+
 #include <QPushButton>
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
+#include <QDialog>
+#include <QListWidget>
+
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent) {
-    
-  
+    : QMainWindow(parent)
+{
+    setMinimumWidth(600);
+    setMinimumHeight(400);
 
-
-    setStyleSheet("#mainWindow { border-image: url(:/background.png) 0 0 0 0 stretch stretch; }");
-    setMinimumWidth(1000);
-    setMinimumHeight(1000);
-    QWidget* centralWidget = new QWidget(this);// виджет на котором я работаю
+    QWidget* centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
 
-    QLabel* FirstWindow = new QLabel("ПО для наушников Sony WH-1000XM4", this);// просто текст с которым я работаю
-    
-    QVBoxLayout* centr = new QVBoxLayout(centralWidget);// отвечает за расположение виджетов 
+    QLabel* FirstWindow = new QLabel("ПО для наушников Sony WH-1000XM4", centralWidget);
+
+    QPushButton* SearchBtn = new QPushButton("ПОИСК УСТРОЙСТВ", centralWidget);
+
+    QVBoxLayout* centr = new QVBoxLayout(centralWidget);
+
     centr->addWidget(FirstWindow);
+    centr->addWidget(SearchBtn);
 
-
-    /*
-    centralWidget->setStyleSheet("#central { border-image: url(:/background.png) 0 0 0 0 stretch stretch; }");
-    centralWidget->setAttribute(Qt::WA_StyledBackground, true);
-    */
-    QPushButton* StarBtn=new QPushButton("Текст", centralWidget);
-    QObject::connect(StarBtn, &QPushButton::clicked,this, &MainWindow::onClick);
-
-
-    centr->addWidget(StarBtn);
-    
-    
-    QFont font = FirstWindow->font();// часть в  которой я редачу текст
-    font.setPointSize(20);
+    // Настройки текста
+    QFont font = FirstWindow->font();
+    font.setPointSize(16);
     font.setBold(true);
-    FirstWindow->setStyleSheet("color: blue;");
-    font.setFamily("Playfair Display");
 
     FirstWindow->setFont(font);
-
     FirstWindow->setAlignment(Qt::AlignCenter);
-    centr->setContentsMargins(0,0,0,415);
-    centralWidget->setStyleSheet("#central { background-color: red; }");
 
+    // Нажатие на кнопку
+    QObject::connect(SearchBtn, &QPushButton::clicked,
+        this, &MainWindow::onClick);
 }
-void MainWindow::onClick() {
-    QMessageBox msgBox;
-    msgBox.setText("!");
-    msgBox.exec();
-};
+
+void MainWindow::onClick()
+{
+    // Создаём окно поиска
+    QDialog dialog(this);
+    dialog.setWindowTitle("Поиск устройств");
+    dialog.setMinimumSize(350, 250);
+
+    // Список устройств
+    QListWidget* deviceList = new QListWidget(&dialog);
+
+    deviceList->addItem("JBL Tune 770NC");
+    deviceList->addItem("Sony WH-1000XM5");
+
+    // Кнопка подключения
+    QPushButton* ConnectBtn = new QPushButton("ПОДКЛЮЧИТЬ", &dialog);
+
+    QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+    layout->addWidget(new QLabel("Выберите устройство:", &dialog));
+    layout->addWidget(deviceList);
+    layout->addWidget(ConnectBtn);
+
+    // Проверяем выбранное устройство
+    QObject::connect(ConnectBtn, &QPushButton::clicked, &dialog, [&]() {
+
+        if (deviceList->currentRow() == -1) {
+            QMessageBox::warning(&dialog, "Ошибка", "Выберите устройство!");
+            return;
+        }
+
+        if (deviceList->currentRow() == 0) {
+            QMessageBox::information(&dialog, "Результат", "ПОПЫТКА УСПЕШНА");
+        }
+        else {
+            QMessageBox::warning(&dialog, "Результат", "ПОДКЛЮЧЕНИЕ невозможно");
+        }
+
+        });
+  
+    dialog.exec();
+}
+
