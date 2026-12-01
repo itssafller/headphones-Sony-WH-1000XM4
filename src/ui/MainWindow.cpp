@@ -61,7 +61,7 @@ void MainWindow::onClick()
     layout->addWidget(deviceList);
     layout->addWidget(ConnectBtn);
 
-    // Проверяем выбранное устройство
+    // проверка выбранного устройства
     QObject::connect(ConnectBtn, &QPushButton::clicked, &dialog, [&]() {
 
         if (deviceList->currentRow() == -1) {
@@ -71,6 +71,9 @@ void MainWindow::onClick()
 
         if (deviceList->currentRow() == 0) {
             QMessageBox::information(&dialog, "Результат", "ПОПЫТКА УСПЕШНА");
+            controlWindow = new ControlWindow();
+            controlWindow->show();
+            dialog.accept();
         }
         else {
             QMessageBox::warning(&dialog, "Результат", "ПОДКЛЮЧЕНИЕ невозможно");

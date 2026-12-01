@@ -13,6 +13,8 @@ qt_add_executable(headphones
     src/main.cpp
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp
+    src/ui/ControlWindow.h
+    src/ui/ControlWindow.cpp
 )
 target_link_libraries(headphones PRIVATE Qt6::Widgets Qt6::Bluetooth)
 
