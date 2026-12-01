@@ -8,6 +8,9 @@
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent) {
     
+  
+
+
     setStyleSheet("#mainWindow { border-image: url(:/background.png) 0 0 0 0 stretch stretch; }");
     setMinimumWidth(1000);
     setMinimumHeight(1000);
@@ -25,7 +28,7 @@ MainWindow::MainWindow(QWidget* parent)
     centralWidget->setAttribute(Qt::WA_StyledBackground, true);
     */
     QPushButton* StarBtn=new QPushButton("Текст", centralWidget);
-    QObject::connect(StarBtn, &QPushButton::clicked, onClick);
+    QObject::connect(StarBtn, &QPushButton::clicked,this, &MainWindow::onClick);
 
 
     centr->addWidget(StarBtn);
@@ -44,8 +47,8 @@ MainWindow::MainWindow(QWidget* parent)
     centralWidget->setStyleSheet("#central { background-color: red; }");
 
 }
-void onClick() {
-    QMessageBox msgBox;    
-    msgBox.setText("!"); 
+void MainWindow::onClick() {
+    QMessageBox msgBox;
+    msgBox.setText("!");
     msgBox.exec();
-}
+};
