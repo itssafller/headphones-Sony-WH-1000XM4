@@ -13,6 +13,26 @@ MainWindow::MainWindow(QWidget* parent)
 {
     setMinimumWidth(600);
     setMinimumHeight(400);
+    setStyleSheet(R"(
+        QMainWindow{
+            background-color: #7FFFD4;
+}
+        QLabel{color: 1B263B} 
+        QPushButton{
+            background-color:#F5EBE0;
+            color white;
+            border 1px solid #3B404A;
+            border-radius: 1px;
+            padding: 13px 8px;
+            font-size: 13px;
+}       QPushButton:hover{  
+            background-color:#E6CCB2;
+            border 1px solid #3B404A;
+}       QPushButton:pressed{  
+            background-color:#E6CCB2;
+}
+
+        )");
 
     QWidget* centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
@@ -44,8 +64,7 @@ void MainWindow::onClick()
     // Создаём окно поиска
     QDialog dialog(this);
     dialog.setWindowTitle("Поиск устройств");
-    dialog.setMinimumSize(350, 250);
-
+    dialog.setMinimumSize(350, 250);      
     // Список устройств
     QListWidget* deviceList = new QListWidget(&dialog);
 
@@ -74,6 +93,8 @@ void MainWindow::onClick()
             controlWindow = new ControlWindow();
             controlWindow->show();
             dialog.accept();
+            this->hide();
+
         }
         else {
             QMessageBox::warning(&dialog, "Результат", "ПОДКЛЮЧЕНИЕ невозможно");
@@ -82,5 +103,6 @@ void MainWindow::onClick()
         });
   
     dialog.exec();
+
 }
 

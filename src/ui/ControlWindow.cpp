@@ -1,4 +1,4 @@
-
+#include "ProfileWindow.h"
 #include "ControlWindow.h"
 
 ControlWindow::ControlWindow(QWidget* parent)
@@ -6,7 +6,7 @@ ControlWindow::ControlWindow(QWidget* parent)
 {
     setMinimumWidth(600);
     setMinimumHeight(400);
-
+    
     QWidget* central = new QWidget(this);
     setCentralWidget(central);
 
@@ -26,6 +26,9 @@ ControlWindow::ControlWindow(QWidget* parent)
     volume->setValue(50);
     coord->addWidget(volume);
 
+    
+    coord->setContentsMargins(30, 25, 30, 25);
+    coord->setSpacing(18);
     // Обновление процента громкости
     connect(volume, &QSlider::valueChanged, this, [V1](int value) {
         V1->setText(QString::number(value) + "%");
@@ -35,17 +38,42 @@ ControlWindow::ControlWindow(QWidget* parent)
     QPushButton* standardBtn = new QPushButton("Стандартный");
     QPushButton* bassBtn = new QPushButton("Бас");
     QPushButton* vocalBtn = new QPushButton("Вокал");
-    coord->addWidget(standardBtn);
-    coord->addWidget(bassBtn);
-    coord->addWidget(vocalBtn);
-    // Управление шумоподавлением
-    QPushButton* noiseOnBtn = new QPushButton("Шумоподавление: ВКЛ");
-    QPushButton* noiseOffBtn = new QPushButton("Шумоподавление: ВЫКЛ");
-    QPushButton* transparencyBtn = new QPushButton("Прозрачность");
+    QHBoxLayout* soundLayout = new QHBoxLayout();
 
-    coord->addWidget(noiseOnBtn);
-    coord->addWidget(noiseOffBtn);
-    coord->addWidget(transparencyBtn);
+    soundLayout->addWidget(standardBtn);
+    soundLayout->addWidget(bassBtn);
+    soundLayout->addWidget(vocalBtn);
+
+    coord->addLayout(soundLayout);
+    standardBtn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    bassBtn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    vocalBtn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    // Управление шумоподавлением
+    QPushButton* noiseBtn = new QPushButton("Шумоподавление: ВЫКЛЮЧЕНО", central);
+    noiseBtn->setCheckable(true);
+
+    connect(noiseBtn, &QPushButton::toggled, this, [noiseBtn](bool checked) {
+        noiseBtn->setText(checked
+            ? "Шумоподавление: ВКЛЮЧЕНО"
+            : "Шумоподавление: ВЫКЛЮЧЕНО");
+        });
+
+    coord->addWidget(noiseBtn);
+    QPushButton* profileBtn = new QPushButton("Выбор профиля", central);
+    coord->addWidget(profileBtn);
+    connect(profileBtn, &QPushButton::clicked, this, [this]() {
+
+        if (profileWindow == nullptr) {
+            profileWindow = new ProfileWindow(this);
+        }
+        profileWindow->show();
+        profileWindow->raise();
+        profileWindow->activateWindow();
+        this->hide();
+
+        });
+    
+       
 
     // Отключение наушников
     QPushButton* disconnectBtn = new QPushButton("Отключить наушники");
@@ -93,7 +121,7 @@ ControlWindow::ControlWindow(QWidget* parent)
             background: white;
             width: 17px;
             margin: -5px 0;
-            border-radius: 9px;
+            border-radius: 10px;
         }
     )");
 }
